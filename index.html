@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orsosa's Bear Playground</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* Welcome Screen */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffecd2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        #welcome-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .welcome-bear {
+            font-size: 120px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-title {
+            font-size: 3em;
+            color: #8B4513;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .welcome-subtitle {
+            font-size: 1.5em;
+            color: #A0522D;
+            margin-bottom: 30px;
+        }
+
+        .welcome-instruction {
+            font-size: 1.2em;
+            color: #CD853F;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 30px;
+            animation: twinkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+            50% { opacity: 0.5; transform: scale(1.2) rotate(180deg); }
+        }
+
+        /* Playground */
+        #playground {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            transition: background 0.5s;
+        }
+
+        #playground.party {
+            animation: partyBg 0.5s linear infinite;
+        }
+
+        @keyframes partyBg {
+            0% { background: linear-gradient(180deg, #FFB6C1 0%, #DDA0DD 100%); }
+            25% { background: linear-gradient(180deg, #87CEEB 0%, #FFD700 100%); }
+            50% { background: linear-gradient(180deg, #98FB98 0%, #FF69B4 100%); }
+            75% { background: linear-gradient(180deg, #DDA0DD 0%, #87CEEB 100%); }
+            100% { background: linear-gradient(180deg, #FFB6C1 0%, #DDA0DD 100%); }
+        }
+
+        /* Header */
+        #header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #title {
+            font-size: 1.5em;
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        #stats {
+            font-size: 1.2em;
+            color: #A0522D;
+        }
+
+        .combo {
+            color: #FF1493;
+            font-weight: bold;
+        }
+
+        /* Bear Container */
+        #bear-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        #bear {
+            font-size: 150px;
+            transition: transform 0.2s;
+        }
+
+        #bear.bounce {
+            animation: bearBounce 0.3s ease-out;
+        }
+
+        @keyframes bearBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        #bear.dance {
+            animation: bearDance 0.5s ease-in-out infinite;
+        }
+
+        @keyframes bearDance {
+            0%, 100% { transform: rotate(-10deg) scale(1.1); }
+            50% { transform: rotate(10deg) scale(1.1); }
+        }
+
+        #message {
+            font-size: 2em;
+            color: #FF1493;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            margin-top: 20px;
+        }
+
+        #message.visible {
+            opacity: 1;
+        }
+
+        /* Floating objects */
+        .floating-object {
+            position: absolute;
+            font-size: 40px;
+            pointer-events: none;
+            animation: float 2s ease-out forwards;
+            z-index: 75;
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0.5) rotate(360deg);
+            }
+        }
+
+        .floating-object.fall {
+            animation: fall 2s ease-in forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(200px) scale(0.3);
+            }
+        }
+
+        .floating-object.explode {
+            animation: explode 0.8s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                opacity: 1;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(2);
+            }
+        }
+
+        /* Paw prints */
+        .paw-print {
+            position: absolute;
+            font-size: 50px;
+            pointer-events: none;
+            animation: pawFade 1.5s ease-out forwards;
+            z-index: 60;
+        }
+
+        @keyframes pawFade {
+            0% {
+                opacity: 1;
+                transform: scale(0.5);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+        }
+
+        /* Goodbye screen */
+        #goodbye-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffecd2 100%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        #goodbye-screen.visible {
+            display: flex;
+        }
+
+        .goodbye-bear {
+            font-size: 100px;
+        }
+
+        .goodbye-title {
+            font-size: 2.5em;
+            color: #8B4513;
+            margin: 20px 0;
+        }
+
+        .goodbye-stats {
+            font-size: 1.3em;
+            color: #A0522D;
+            margin: 10px 0;
+        }
+
+        .goodbye-love {
+            font-size: 1.5em;
+            color: #FF1493;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .goodbye-button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: #8B4513;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .goodbye-button:hover {
+            transform: scale(1.1);
+            background: #A0522D;
+        }
+
+        /* Quit button */
+        #quit-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 25px;
+            font-size: 1em;
+            background: rgba(139, 69, 19, 0.7);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 100;
+            transition: background 0.2s;
+        }
+
+        #quit-btn:hover {
+            background: rgba(139, 69, 19, 1);
+        }
+
+        /* Hearts rain for goodbye */
+        .heart-rain {
+            position: absolute;
+            font-size: 30px;
+            animation: heartFall 3s linear forwards;
+        }
+
+        @keyframes heartFall {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen">
+        <div class="welcome-bear">🐻</div>
+        <h1 class="welcome-title">~ Welcome, Orsosa! ~</h1>
+        <p class="welcome-subtitle">Your Bear Playground Awaits!</p>
+        <p class="welcome-instruction">TAP anywhere with your paw to start!</p>
+    </div>
+
+    <!-- Main Playground -->
+    <div id="playground">
+        <div id="header">
+            <div id="title">Orsosa's Playground</div>
+            <div id="stats">
+                Taps: <span id="tap-count">0</span> |
+                <span class="combo">Combo: x<span id="combo-count">0</span></span>
+            </div>
+        </div>
+
+        <div id="bear-container">
+            <div id="bear">🐻</div>
+            <div id="message"></div>
+        </div>
+
+        <button id="quit-btn">Bye bye</button>
+    </div>
+
+    <!-- Goodbye Screen -->
+    <div id="goodbye-screen">
+        <div class="goodbye-bear">🐻💤</div>
+        <h1 class="goodbye-title">Bye bye, sweet Orsosa!</h1>
+        <p class="goodbye-stats">You tapped <span id="final-taps">0</span> times!</p>
+        <p class="goodbye-stats">Best combo: x<span id="final-combo">0</span></p>
+        <p class="goodbye-love">Your boyfriend loves you so much! 💕</p>
+        <button class="goodbye-button" onclick="playAgain()">Play Again!</button>
+    </div>
+
+    <script>
+        // Game state
+        const state = {
+            started: false,
+            tapCount: 0,
+            combo: 0,
+            bestCombo: 0,
+            lastTap: 0,
+            partyMode: false,
+            partyTimer: null,
+            messageTimer: null
+        };
+
+        // Elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const playground = document.getElementById('playground');
+        const bear = document.getElementById('bear');
+        const message = document.getElementById('message');
+        const tapCountEl = document.getElementById('tap-count');
+        const comboCountEl = document.getElementById('combo-count');
+        const goodbyeScreen = document.getElementById('goodbye-screen');
+        const quitBtn = document.getElementById('quit-btn');
+
+        // Bear faces
+        const bearFaces = {
+            happy: '🐻',
+            love: '🥰🐻',
+            excited: '🤩🐻',
+            eating: '🐻🍯',
+            sleepy: '😴🐻',
+            party: '🎉🐻🎉'
+        };
+
+        // Things to spawn
+        const items = {
+            paws: ['🐾'],
+            treats: ['🍯', '🐟', '🫐', '🍎', '🍪', '🍰', '🍓', '🥜'],
+            sparkles: ['✨', '⭐', '💫', '🌟', '⚡'],
+            hearts: ['💕', '💖', '💗', '💝', '💓', '❤️', '🧡', '💛'],
+            flowers: ['🌸', '🌺', '🌻', '🌷', '🌼', '🌹'],
+            nature: ['🦋', '🐝', '🍀', '🌈'],
+            bubbles: ['🫧', '🔮', '💠']
+        };
+
+        // Happy messages
+        const messages = [
+            'Good bear!',
+            'Yay Orsosa!',
+            'So cute!',
+            'Happy paws!',
+            'Bear power!',
+            'Rawr!',
+            'Tap tap tap!',
+            'Orsosa rules!',
+            'Best bear!',
+            'Love you!',
+            'Sweet bear!',
+            'Pawsome!',
+            'Amazing!',
+            'You\'re the best!'
+        ];
+
+        // Utility functions
+        function random(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function randomRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // Create sparkles on welcome screen
+        function createWelcomeSparkles() {
+            const sparkles = ['✨', '⭐', '💫', '🌟', '💖'];
+            for (let i = 0; i < 15; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = random(sparkles);
+                sparkle.style.left = randomRange(5, 95) + '%';
+                sparkle.style.top = randomRange(5, 95) + '%';
+                sparkle.style.animationDelay = randomRange(0, 1.5) + 's';
+                welcomeScreen.appendChild(sparkle);
+            }
+        }
+
+        // Spawn floating object
+        function spawnObject(x, y, emoji, animationType = 'float') {
+            const obj = document.createElement('div');
+            obj.className = 'floating-object ' + animationType;
+            obj.textContent = emoji;
+            obj.style.left = x + 'px';
+            obj.style.top = y + 'px';
+            obj.style.fontSize = randomRange(30, 60) + 'px';
+            playground.appendChild(obj);
+
+            setTimeout(() => obj.remove(), 2000);
+        }
+
+        // Spawn paw print
+        function spawnPaw(x, y) {
+            const paw = document.createElement('div');
+            paw.className = 'paw-print';
+            paw.textContent = '🐾';
+            paw.style.left = (x - 25) + 'px';
+            paw.style.top = (y - 25) + 'px';
+            playground.appendChild(paw);
+
+            setTimeout(() => paw.remove(), 1500);
+        }
+
+        // Spawn multiple random objects
+        function spawnEffects(centerX, centerY) {
+            const count = state.partyMode ? 20 : randomRange(5, 10);
+            const allItems = [
+                ...items.treats,
+                ...items.sparkles,
+                ...items.hearts,
+                ...items.flowers,
+                ...items.nature,
+                ...items.bubbles
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const x = randomRange(50, window.innerWidth - 50);
+                const y = randomRange(100, window.innerHeight - 100);
+                const emoji = random(allItems);
+                const anim = random(['float', 'fall', 'explode']);
+
+                setTimeout(() => spawnObject(x, y, emoji, anim), i * 50);
+            }
+
+            // Always spawn a paw near click
+            spawnPaw(centerX, centerY);
+        }
+
+        // Update bear mood
+        function setBearMood(mood) {
+            bear.textContent = bearFaces[mood] || bearFaces.happy;
+            bear.classList.add('bounce');
+            setTimeout(() => bear.classList.remove('bounce'), 300);
+        }
+
+        // Show message
+        function showMessage(text) {
+            message.textContent = text;
+            message.classList.add('visible');
+
+            clearTimeout(state.messageTimer);
+            state.messageTimer = setTimeout(() => {
+                message.classList.remove('visible');
+            }, 1500);
+        }
+
+        // Start party mode
+        function startPartyMode() {
+            state.partyMode = true;
+            playground.classList.add('party');
+            bear.classList.add('dance');
+            setBearMood('party');
+            showMessage('🎉 PARTY TIME! 🎉');
+
+            clearTimeout(state.partyTimer);
+            state.partyTimer = setTimeout(() => {
+                state.partyMode = false;
+                playground.classList.remove('party');
+                bear.classList.remove('dance');
+                setBearMood('happy');
+            }, 5000);
+        }
+
+        // Handle tap
+        function onTap(e) {
+            if (!state.started) {
+                // Start the game
+                state.started = true;
+                welcomeScreen.classList.add('hidden');
+                return;
+            }
+
+            const now = Date.now();
+            state.tapCount++;
+            tapCountEl.textContent = state.tapCount;
+
+            // Combo system
+            if (now - state.lastTap < 500) {
+                state.combo++;
+            } else {
+                state.combo = 1;
+            }
+            state.lastTap = now;
+            state.bestCombo = Math.max(state.bestCombo, state.combo);
+            comboCountEl.textContent = state.combo;
+
+            // Spawn effects
+            const x = e.clientX || window.innerWidth / 2;
+            const y = e.clientY || window.innerHeight / 2;
+            spawnEffects(x, y);
+
+            // Bear mood based on combo
+            if (state.combo >= 10 && !state.partyMode) {
+                startPartyMode();
+            } else if (state.combo >= 5) {
+                setBearMood('excited');
+            } else {
+                const moods = ['happy', 'love', 'eating'];
+                setBearMood(random(moods));
+            }
+
+            // Show message sometimes
+            if (Math.random() < 0.3 || state.combo >= 5) {
+                let msg = random(messages);
+                if (state.combo >= 5) {
+                    msg = `Combo x${state.combo}! ${msg}`;
+                }
+                showMessage(msg);
+            }
+        }
+
+        // Show goodbye screen
+        function showGoodbye() {
+            document.getElementById('final-taps').textContent = state.tapCount;
+            document.getElementById('final-combo').textContent = state.bestCombo;
+            goodbyeScreen.classList.add('visible');
+
+            // Rain hearts
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-rain';
+                    heart.textContent = random(items.hearts);
+                    heart.style.left = randomRange(0, 100) + '%';
+                    heart.style.animationDuration = randomRange(2, 4) + 's';
+                    goodbyeScreen.appendChild(heart);
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 100);
+            }
+        }
+
+        // Play again
+        function playAgain() {
+            state.tapCount = 0;
+            state.combo = 0;
+            state.bestCombo = 0;
+            state.partyMode = false;
+
+            tapCountEl.textContent = 0;
+            comboCountEl.textContent = 0;
+
+            playground.classList.remove('party');
+            bear.classList.remove('dance');
+            setBearMood('happy');
+
+            goodbyeScreen.classList.remove('visible');
+        }
+
+        // Event listeners
+        document.addEventListener('click', onTap);
+        document.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            onTap(e.touches[0]);
+        });
+
+        quitBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showGoodbye();
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'q' || e.key === 'Q') {
+                showGoodbye();
+            } else if (e.key === ' ' || e.key === 'Enter') {
+                onTap({ clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 });
+            }
+        });
+
+        // Initialize
+        createWelcomeSparkles();
+
+        // Ambient sparkles in playground
+        setInterval(() => {
+            if (state.started && !goodbyeScreen.classList.contains('visible')) {
+                const x = randomRange(50, window.innerWidth - 50);
+                const y = randomRange(100, window.innerHeight - 100);
+                spawnObject(x, y, random(items.sparkles), 'float');
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
